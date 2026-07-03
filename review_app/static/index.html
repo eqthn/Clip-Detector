@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clip review queue</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --panel: #14171f;
+    --panel-2: #1b1f29;
+    --line: #2a2f3a;
+    --ink: #e8eaef;
+    --ink-dim: #9aa3b2;
+    --ink-faint: #626a78;
+    --gold: #e9b23c;
+    --good: #5fc77f;
+    --bad: #e2685f;
+    --warn: #e9b23c;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  }
+  header {
+    width: 100%; max-width: 760px; padding: 22px 24px 8px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  }
+  .brand { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+  .brand b { color: var(--gold); font-weight: 600; }
+  .progress { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); }
+  .demo-tag {
+    font-family: var(--mono); font-size: 11px; color: #0d0f14; background: var(--gold);
+    padding: 2px 7px; border-radius: 4px; letter-spacing: .06em;
+  }
+  main { width: 100%; max-width: 760px; padding: 12px 24px 120px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; transition: opacity .18s ease, transform .18s ease;
+  }
+  .card.leaving { opacity: 0; transform: translateY(-8px) scale(.99); }
+
+  .tc-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 22px; background: var(--panel-2); border-bottom: 1px solid var(--line);
+  }
+  .timecode { font-family: var(--mono); font-size: 22px; letter-spacing: .02em; color: var(--ink); }
+  .timecode .arrow { color: var(--ink-faint); margin: 0 8px; }
+  .len { font-family: var(--mono); font-size: 12px; color: var(--ink-dim);
+         border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+  .body { padding: 22px; }
+  h1 { font-size: 21px; line-height: 1.3; margin: 0 0 16px; font-weight: 600; letter-spacing: -.01em; }
+
+  /* confidence gauge */
+  .conf { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .conf-label { font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+                text-transform: uppercase; color: var(--ink-faint); width: 86px; }
+  .gauge { flex: 1; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .gauge > i { display: block; height: 100%; border-radius: 999px; }
+  .conf-num { font-family: var(--mono); font-size: 14px; width: 44px; text-align: right; }
+
+  /* reaction readout — the signature motif, echoes the detector's bars */
+  .readout { display: grid; grid-template-columns: 86px 1fr; gap: 8px 12px;
+             align-items: center; margin-bottom: 18px; }
+  .readout .rk { font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+                 text-transform: uppercase; color: var(--ink-faint); }
+  .bars { display: flex; gap: 4px; }
+  .bars span { flex: 1; height: 14px; border-radius: 2px; background: var(--panel-2); }
+  .bars span.on { background: var(--gold); }
+  .bars.vol span.on { background: #6b8bd6; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .pill { font-family: var(--mono); font-size: 11px; color: var(--gold);
+          border: 1px solid #3a3320; background: #1f1c12; border-radius: 999px; padding: 3px 10px; }
+
+  .why { font-size: 15px; line-height: 1.6; color: var(--ink-dim); margin: 0 0 18px; }
+
+  .brief { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+           padding: 14px 16px; margin-bottom: 18px; }
+  .brief .b-row { display: flex; gap: 10px; font-size: 14px; line-height: 1.5; }
+  .brief .b-row + .b-row { margin-top: 8px; }
+  .brief .b-key { font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+                  text-transform: uppercase; color: var(--ink-faint); width: 64px; flex: none; padding-top: 2px; }
+  .brief .b-val { color: var(--ink); }
+
+  .player { aspect-ratio: 16/9; width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+  .no-player { font-family: var(--mono); font-size: 12px; color: var(--ink-faint);
+               border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; }
+
+  /* action bar */
+  .actions {
+    position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center;
+    background: linear-gradient(to top, var(--bg) 70%, transparent); padding: 18px 24px 22px;
+  }
+  .actions-inner { width: 100%; max-width: 760px; display: flex; gap: 10px; align-items: center; }
+  .meta-controls { display: flex; gap: 8px; margin-right: auto; align-items: center; }
+  select { font-family: var(--mono); font-size: 12px; background: var(--panel); color: var(--ink);
+           border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  button {
+    font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 10px; padding: 11px 16px; display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color .12s, background .12s;
+  }
+  button kbd { font-family: var(--mono); font-size: 11px; color: var(--ink-faint);
+               border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  button:hover { border-color: var(--ink-faint); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .b-approve:hover { background: rgba(95,199,127,.12); border-color: var(--good); }
+  .b-retrim:hover  { background: rgba(233,178,60,.12); border-color: var(--warn); }
+  .b-reject:hover  { background: rgba(226,104,95,.12); border-color: var(--bad); }
+  .b-approve { color: var(--good); } .b-retrim { color: var(--warn); } .b-reject { color: var(--bad); }
+
+  .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+           font-family: var(--mono); font-size: 13px; background: var(--panel-2);
+           border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px;
+           opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .undo { background: none; border: none; color: var(--gold); cursor: pointer; font: inherit;
+          text-decoration: underline; margin-left: 8px; padding: 0; }
+
+  .empty { text-align: center; padding: 80px 20px; color: var(--ink-dim); }
+  .empty .big { font-size: 24px; color: var(--ink); margin-bottom: 8px; font-weight: 600; }
+  .empty .tc { font-family: var(--mono); color: var(--ink-faint); }
+
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  @media (max-width: 560px) {
+    .actions-inner { flex-wrap: wrap; } .meta-controls { width: 100%; margin-bottom: 8px; }
+    button { flex: 1; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">clip review <b>·</b> queue</div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span id="demoTag" class="demo-tag" hidden>demo</span>
+      <span class="progress" id="progress">—</span>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <div class="actions" id="actionBar" hidden>
+    <div class="actions-inner">
+      <div class="meta-controls">
+        <select id="editor" title="Which editor is reviewing">
+          <option>Editor 1</option><option>Editor 2</option>
+        </select>
+        <select id="correct" title="Was the AI's read correct?">
+          <option value="Yes">signal: right</option>
+          <option value="Partially">signal: partial</option>
+          <option value="No">signal: wrong</option>
+        </select>
+      </div>
+      <button class="b-reject" onclick="decide('Rejected')">Reject <kbd>R</kbd></button>
+      <button class="b-retrim" onclick="decide('Re-trimmed')">Re-trim <kbd>T</kbd></button>
+      <button class="b-approve" onclick="decide('Approved')">Approve <kbd>A</kbd></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+let queue = [], idx = 0, lastAction = null, busy = false;
+
+const BARS = 5;
+function bars(level, cls) {
+  let s = `<div class="bars ${cls}">`;
+  for (let i = 0; i < BARS; i++) s += `<span class="${i < level ? 'on' : ''}"></span>`;
+  return s + '</div>';
+}
+function confColor(c) { return c >= 0.75 ? 'var(--good)' : c >= 0.5 ? 'var(--gold)' : 'var(--ink-faint)'; }
+
+function render() {
+  const main = document.getElementById('main');
+  const bar = document.getElementById('actionBar');
+  if (idx >= queue.length) {
+    bar.hidden = true;
+    document.getElementById('progress').textContent = `${queue.length} reviewed`;
+    main.innerHTML = `<div class="empty"><div class="big">Queue clear.</div>
+      <div class="tc">Nothing waiting for review. New candidates appear here after the next detection run.</div></div>`;
+    return;
+  }
+  bar.hidden = false;
+  const c = queue[idx];
+  document.getElementById('progress').textContent = `${idx + 1} of ${queue.length}`;
+  const conf = c.confidence ?? 0;
+  const m = c.meters || { chat: 0, vol: 0 };
+  const player = c.vod_id
+    ? `<iframe class="player" src="https://player.twitch.tv/?video=${c.vod_id}&parent=localhost&time=${c.start_time||'0h0m0s'}&autoplay=false" allowfullscreen></iframe>`
+    : `<div class="no-player">No VOD linked — review against timecode ${c.timestamp}. (Wire vod_id into candidates to embed the player.)</div>`;
+
+  main.innerHTML = `
+    <div class="card" id="card">
+      <div class="tc-row">
+        <div class="timecode">${(c.timestamp||'').replace('→','<span class="arrow">→</span>')}</div>
+        <div class="len">${c.target_length || ''}</div>
+      </div>
+      <div class="body">
+        <h1>${escapeHtml(c.title || 'Untitled clip')}</h1>
+        <div class="conf">
+          <div class="conf-label">confidence</div>
+          <div class="gauge"><i style="width:${Math.round(conf*100)}%;background:${confColor(conf)}"></i></div>
+          <div class="conf-num" style="color:${confColor(conf)}">${Math.round(conf*100)}%</div>
+        </div>
+        <div class="readout">
+          <div class="rk">chat</div>${bars(m.chat, 'chat')}
+          <div class="rk">voice</div>${bars(m.vol, 'vol')}
+        </div>
+        <div class="pills">${(c.signals||[]).map(s => `<span class="pill">${escapeHtml(s)}</span>`).join('')}</div>
+        <p class="why">${escapeHtml(c.justification || '')}</p>
+        <div class="brief">
+          <div class="b-row"><div class="b-key">Hook</div><div class="b-val">${escapeHtml(c.hook_note || '—')}</div></div>
+          <div class="b-row"><div class="b-key">Caption</div><div class="b-val">${escapeHtml(c.caption_idea || '—')}</div></div>
+        </div>
+        ${player}
+      </div>
+    </div>`;
+}
+
+async function decide(decision) {
+  if (busy || idx >= queue.length) return;
+  busy = true;
+  const c = queue[idx];
+  const card = document.getElementById('card');
+  if (card) card.classList.add('leaving');
+  const payload = {
+    page_id: c.page_id, decision,
+    editor: document.getElementById('editor').value,
+    signal_correct: document.getElementById('correct').value,
+  };
+  try {
+    await fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload) });
+  } catch (e) { /* keep moving; decision is best-effort in demo */ }
+  lastAction = { idx, decision };
+  setTimeout(() => {
+    idx++; busy = false; render();
+    toast(decisionLabel(decision), true);
+  }, 160);
+}
+
+function undo() {
+  if (!lastAction) return;
+  idx = lastAction.idx; lastAction = null; render();
+  toast('Restored', false);
+}
+
+function decisionLabel(d) {
+  return d === 'Approved' ? 'Approved' : d === 'Rejected' ? 'Rejected' : 'Sent back for re-trim';
+}
+let toastTimer;
+function toast(msg, withUndo) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg + (withUndo ? ' <button class="undo" onclick="undo()">undo</button>' : '');
+  t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function escapeHtml(s) { return (s||'').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'a') decide('Approved');
+  else if (k === 'r') decide('Rejected');
+  else if (k === 't') decide('Re-trimmed');
+  else if (k === 'u') undo();
+});
+
+async function boot() {
+  try {
+    const res = await fetch('/api/queue');
+    const data = await res.json();
+    queue = data.items || [];
+    if (data.demo) document.getElementById('demoTag').hidden = false;
+  } catch (e) { queue = []; }
+  render();
+}
+boot();
+</script>
+</body>
+</html>

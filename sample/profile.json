@@ -1,0 +1,35 @@
+{
+  "name": "NovaFPS",
+  "niche": "FPS / Valorant ranked grind",
+  "personality": "High-energy but dry-witted. Gets genuinely loud on big plays, then immediately undercuts it with deadpan commentary. Roasts his own teammates affectionately. Sincere and a little soft during community moments.",
+  "audience": "Mostly other ranked players who want both high-level gameplay and the comedy of his reactions. They show up for clutch plays and for his running commentary on teammate chaos.",
+  "signal_weights": {
+    "emotional_spike": 1.4,
+    "narrative_peak": 1.1,
+    "chat_velocity": 1.3,
+    "audio_spike": 1.2,
+    "clutch_play": 1.8,
+    "funny_moment": 1.6,
+    "unexpected": 1.2
+  },
+  "bangers": [
+    "1v4 clutch on the defuse where he goes silent then screams \u2014 400k views",
+    "deadpan 10-second monologue about a teammate griefing, no gameplay at all",
+    "reading a heartfelt donation and getting visibly choked up mid-ranked"
+  ],
+  "avoid": [
+    "generic 'nice shot' aim moments with no reaction or stakes",
+    "long strategy talk with no payoff",
+    "raid hype with nothing actually happening on screen"
+  ],
+  "platforms": [
+    "TikTok",
+    "Reels",
+    "Shorts"
+  ],
+  "target_length_sec": [
+    20,
+    40
+  ],
+  "notion_page_id": "38708f13-3429-8111-9719-d1f79089c9f5"
+}

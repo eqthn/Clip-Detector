@@ -1,0 +1,16 @@
+# Core
+anthropic>=0.40.0        # detection (Messages API)
+requests>=2.31.0         # Notion + AssemblyAI + analytics HTTP
+numpy>=1.24              # audio loudness analysis
+
+# Review queue app
+fastapi>=0.110
+uvicorn>=0.27
+
+# Transcription (install the one you use)
+faster-whisper>=1.0      # local transcription backend (dev)
+# AssemblyAI backend needs no package — set ASSEMBLYAI_API_KEY and it uses requests
+
+# External CLI tools (install separately, not via pip):
+#   TwitchDownloaderCLI  -> https://github.com/lay295/TwitchDownloader  (VOD + chat)
+#   ffmpeg               -> audio decode to WAV

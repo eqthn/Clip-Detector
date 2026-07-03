@@ -1,0 +1,58 @@
+[
+  {
+    "page_id": "demo-1",
+    "title": "1v3 clutch on the defuse — he goes SILENT then loses it",
+    "timestamp": "00:03:01 → 00:03:26",
+    "vod_id": null,
+    "start_time": "0h3m1s",
+    "confidence": 0.9,
+    "signals": ["Clutch play", "Audio spike", "Chat velocity", "Emotional spike"],
+    "meters": { "chat": 4, "vol": 4 },
+    "justification": "High-stakes 1v3 retake won on the defuse; chat goes explosive and he is visibly shaking. Mirrors his 400k-view clutch banger.",
+    "hook_note": "Open on 'one v three on the defuse' — start mid-tension, not on the buy.",
+    "caption_idea": "POV: your hands are shaking after this",
+    "target_length": "25s"
+  },
+  {
+    "page_id": "demo-2",
+    "title": "Teammate stands in his own molly and types in all-chat",
+    "timestamp": "00:05:55 → 00:06:25",
+    "vod_id": null,
+    "start_time": "0h5m55s",
+    "confidence": 0.72,
+    "signals": ["Funny moment", "Chat velocity", "Unexpected"],
+    "meters": { "chat": 4, "vol": 2 },
+    "justification": "Deadpan running commentary on a teammate griefing himself — exactly the dry-humor format that clips well for him, no gameplay needed.",
+    "hook_note": "Start on 'buddy. buddy what are you doing.' — the deadpan delivery is the hook.",
+    "caption_idea": "the human campfire strikes again",
+    "target_length": "30s"
+  },
+  {
+    "page_id": "demo-3",
+    "title": "He reads a donation about ringing the cancer bell and gets choked up",
+    "timestamp": "00:09:55 → 00:10:30",
+    "vod_id": null,
+    "start_time": "0h9m55s",
+    "confidence": 0.8,
+    "signals": ["Emotional spike", "Narrative peak", "Chat velocity"],
+    "meters": { "chat": 4, "vol": 2 },
+    "justification": "Sincere, vulnerable community moment — a viewer beat chemo and rang the bell. Chat floods with support; matches his choked-up donation banger.",
+    "hook_note": "Open on 'you got me through chemo, just rang the bell today' — lead with the message.",
+    "caption_idea": "streamers are real ones sometimes",
+    "target_length": "35s"
+  },
+  {
+    "page_id": "demo-4",
+    "title": "Quick no-scope on the retake",
+    "timestamp": "00:07:40 → 00:07:58",
+    "vod_id": null,
+    "start_time": "0h7m40s",
+    "confidence": 0.41,
+    "signals": ["Clutch play"],
+    "meters": { "chat": 2, "vol": 1 },
+    "justification": "Clean mechanical play but no real stakes and only a mild chat bump — borderline. Included so you can practice rejecting a weak one.",
+    "hook_note": "Open right on the flick.",
+    "caption_idea": "casual.",
+    "target_length": "15s"
+  }
+]
